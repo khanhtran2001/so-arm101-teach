@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SO-ARM101 Teach Pendant</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◢</span> SO-ARM101 <b>TEACH PENDANT</b></div>
+  <div class="badges">
+    <span id="b-conn" class="badge bad">OFFLINE</span>
+    <span id="b-backend" class="badge">—</span>
+    <span id="b-input" class="badge">INPUT: —</span>
+    <span id="b-pad" class="badge dim">NO GAMEPAD</span>
+    <span id="b-deadman" class="badge dim">DEADMAN</span>
+  </div>
+  <div class="hdr-btns">
+    <button id="btn-help" class="ghost" title="Shortcuts (/)">⌨ Keys</button>
+    <button id="btn-reset" class="amber" title="Reset alarm / E-stop (X)">RESET</button>
+    <button id="btn-estop" class="estop" title="Emergency stop (Esc)">E-STOP</button>
+  </div>
+</header>
+
+<main>
+  <section id="viewport">
+    <canvas id="three"></canvas>
+    <div class="hud">
+      <div class="hud-mode"><span id="h-mode">JOINT</span><small id="h-step">CONT</small></div>
+      <div class="hud-ovr"><span id="h-ovr">25</span><small>%</small></div>
+    </div>
+    <div id="banner" class="banner hidden"></div>
+    <div id="msg" class="msg"></div>
+    <div class="view-btns">
+      <button data-view="iso">ISO</button><button data-view="front">FRONT</button>
+      <button data-view="side">SIDE</button><button data-view="top">TOP</button>
+      <button id="btn-follow" class="toggle">FOLLOW</button>
+      <button id="btn-ghost" class="toggle on" title="Show commanded (ghost) arm">GHOST</button>
+      <button id="btn-trail" class="toggle on">TRAIL</button>
+      <button id="btn-cleartrail">CLR</button>
+    </div>
+    <div class="legend"><i class="sw solid"></i>actual arm <i class="sw ghost"></i>commanded</div>
+  </section>
+
+  <aside id="pendant">
+    <div class="card">
+      <div class="card-h">COORD <small>Tab</small></div>
+      <div class="seg" id="modes"></div>
+      <div class="row2">
+        <div>
+          <div class="lbl">SPEED OVERRIDE <small>− / =</small></div>
+          <div class="seg small" id="ovrs"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <div class="lbl">JOG TYPE <small>I</small></div>
+          <div class="seg small" id="steps"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">JOG <small>hold Shift (deadman) + key · click 🔒 to lock axis</small></div>
+      <div id="jog"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">POSITION</div>
+      <div class="posn">
+        <table id="t-joint"><thead><tr><th>JOINT</th><th>CMD</th><th>ACT</th></tr></thead><tbody></tbody></table>
+        <table id="t-cart"><thead><tr><th>WORLD</th><th>CMD</th><th>ACT</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">ARM</div>
+      <div class="btn-row">
+        <button id="btn-home">HOME <small>O</small></button>
+        <button id="btn-sethome">SET HOME</button>
+        <button id="btn-hand" class="toggle" title="Torque off, move the real arm by hand, the model follows">HAND GUIDE</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="chk-deadman" checked> Require deadman (keyboard: hold <b>Shift</b> · gamepad: hold <b>LT</b>)</label>
+    </div>
+
+    <div class="card grow">
+      <div class="card-h">PROGRAM <input id="prog-name" value="main" spellcheck="false"></div>
+      <div class="btn-row">
+        <button id="btn-rec-j" class="amber">+ POINT J <small>P</small></button>
+        <button id="btn-rec-l" class="amber">+ POINT L <small>L</small></button>
+        <button id="btn-run" class="go">▶ RUN <small>Enter</small></button>
+        <button id="btn-stop">■ STOP <small>Space</small></button>
+      </div>
+      <div class="pts-wrap">
+        <table id="t-pts"><thead><tr><th>#</th><th>MOVE</th><th>SPD%</th><th>WAIT</th><th></th></tr></thead><tbody></tbody></table>
+        <div id="pts-empty" class="empty">No points yet. Jog the arm and press <b>P</b> to teach a point.</div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-save">SAVE</button>
+        <select id="sel-load"><option value="">Load…</option></select>
+        <button id="btn-clear" class="ghost">CLEAR ALL</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="help" class="modal hidden">
+  <div class="modal-box">
+    <h2>Controls</h2>
+    <div class="cols">
+      <div>
+        <h3>Keyboard</h3>
+        <table class="keys">
+          <tr><td><kbd>Shift</kbd> (hold)</td><td>Deadman / enable switch</td></tr>
+          <tr><td><kbd>Q</kbd> <kbd>A</kbd></td><td>Axis 1 + / −</td></tr>
+          <tr><td><kbd>W</kbd> <kbd>S</kbd></td><td>Axis 2 + / −</td></tr>
+          <tr><td><kbd>E</kbd> <kbd>D</kbd></td><td>Axis 3 + / −</td></tr>
+          <tr><td><kbd>R</kbd> <kbd>F</kbd></td><td>Axis 4 + / −</td></tr>
+          <tr><td><kbd>T</kbd> <kbd>G</kbd></td><td>Axis 5 + / −</td></tr>
+          <tr><td><kbd>Y</kbd> <kbd>H</kbd></td><td>Gripper open / close</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>Next coord: JOINT → WORLD → TOOL → CYL</td></tr>
+          <tr><td><kbd>=</kbd> <kbd>−</kbd></td><td>Speed override up / down</td></tr>
+          <tr><td><kbd>I</kbd></td><td>Jog type: CONT / FINE / MED / COARSE step</td></tr>
+          <tr><td><kbd>1</kbd>…<kbd>6</kbd></td><td>Lock / unlock axis</td></tr>
+          <tr><td><kbd>P</kbd> / <kbd>L</kbd></td><td>Teach point (MOVE J / MOVE L)</td></tr>
+          <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>Run program / stop</td></tr>
+          <tr><td><kbd>O</kbd></td><td>Go home</td></tr>
+          <tr><td><kbd>Esc</kbd> / <kbd>X</kbd></td><td>E-STOP / reset</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Clear tool trail</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Gamepad (Xbox / PS layout)</h3>
+        <table class="keys">
+          <tr><td>LT (hold)</td><td>Deadman / enable switch</td></tr>
+          <tr><td>Left stick</td><td>JOINT: J1 / J2 · Cartesian: X fwd-back, Y left-right</td></tr>
+          <tr><td>Right stick ↕</td><td>Axis 3 (J3 / Z)</td></tr>
+          <tr><td>Right stick ↔</td><td>Axis 4 (J4 / Pitch)</td></tr>
+          <tr><td>LB / RB</td><td>Axis 5 − / + (wrist roll)</td></tr>
+          <tr><td>D-pad ← / →</td><td>Gripper close / open</td></tr>
+          <tr><td>D-pad ↑ / ↓</td><td>Speed override + / −</td></tr>
+          <tr><td>X / Y</td><td>Next coord / jog type</td></tr>
+          <tr><td>A</td><td>Teach point</td></tr>
+          <tr><td>B</td><td>Stop program</td></tr>
+          <tr><td>Start / Back</td><td>Run program / home</td></tr>
+          <tr><td>RT</td><td>Precision: hold to scale stick to 20 %</td></tr>
+        </table>
+        <h3>Coordinate systems</h3>
+        <p><b>JOINT</b> moves one motor at a time. <b>WORLD</b> moves the gripper tip along the base X/Y/Z
+          while holding its angle. <b>TOOL</b> moves along the gripper's own axes (Tz = straight in along the jaws).
+          <b>CYL</b> swings around the base (Theta), in/out (Radius) and up/down (Z). Lock an axis to make sure it
+          never moves, e.g. lock Z in WORLD to slide the gripper over a table at a fixed height.</p>
+      </div>
+    </div>
+    <button id="help-close">Close</button>
+  </div>
+</div>
+
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

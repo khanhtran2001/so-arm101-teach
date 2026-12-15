@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "soarm101"
+version = "0.1.0"
+description = "Teach-pendant style jogging (JOINT/WORLD/TOOL/CYL), keyboard & gamepad control and live 3D UI for the SO-ARM101 robot arm"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["aiohttp>=3.8", "pyserial>=3.5"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+soarm101 = "soarm101.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["soarm101*"]
+
+[tool.setuptools.package-data]
+soarm101 = ["web/*", "web/vendor/*"]
