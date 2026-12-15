@@ -13,15 +13,22 @@ const ui = { hold: [0, 0, 0, 0, 0, 0], keys: new Set(), deadmanRequired: true, p
              padPrev: [], follow: false, ghost: true, trail: true, selPoint: -1 };
 
 // ------------------------------------------------------------------ connection
-function connect() {
+async function connect() {
+  // No Python server (hosted demo, or ?sim in the URL): run the robot in the browser.
+  if (window.SOARM_STANDALONE || new URLSearchParams(location.search).has('sim')) {
+    const { LocalRobot } = await import('./sim.js');
+    ws = new LocalRobot((m) => onMsg(m));
+    badge('#b-conn', 'BROWSER SIM', 'ok');
+    return;
+  }
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.onopen = () => badge('#b-conn', 'CONNECTED', 'ok');
   ws.onclose = () => { badge('#b-conn', 'OFFLINE', 'bad'); setTimeout(connect, 1000); };
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    if (m.type === 'hello') { G = m.geometry; buildStatic(m); buildScene(); }
-    else if (m.type === 'state') { S = m; renderState(); }
-  };
+  ws.onmessage = (e) => onMsg(JSON.parse(e.data));
+}
+function onMsg(m) {
+  if (m.type === 'hello') { G = m.geometry; buildStatic(m); buildScene(); }
+  else if (m.type === 'state') { S = m; renderState(); }
 }
 const send = (o) => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 const cmd = (c, extra = {}) => send({ type: 'cmd', cmd: c, ...extra });
@@ -78,7 +85,12 @@ function bindButtons() {
   $('#btn-rec-l').onclick = () => cmd('record', { move: 'L', speed: 50 });
   $('#btn-run').onclick = () => cmd('run');
   $('#btn-stop').onclick = () => cmd('stop');
-  $('#btn-clear').onclick = () => { if (confirm('Delete all points?')) cmd('clear'); };
+  $('#btn-clear').onclick = (e) => {   // two-click confirm (dialogs are blocked in embedded pages)
+    const b = e.currentTarget;
+    if (b.dataset.armed) { cmd('clear'); delete b.dataset.armed; b.textContent = 'CLEAR ALL'; return; }
+    b.dataset.armed = 1; b.textContent = 'CLICK AGAIN TO CLEAR';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'CLEAR ALL'; }, 2500);
+  };
   $('#btn-save').onclick = () => cmd('save', { name: $('#prog-name').value });
   $('#sel-load').onchange = (e) => { if (e.target.value) { cmd('load', { name: e.target.value }); $('#prog-name').value = e.target.value; } e.target.value = ''; };
   $('#chk-deadman').onchange = (e) => { ui.deadmanRequired = e.target.checked; };

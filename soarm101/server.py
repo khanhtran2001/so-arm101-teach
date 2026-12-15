@@ -88,6 +88,7 @@ class RobotServer:
         self._wait_until = 0.0
 
     def _goto(self, p, kind=None):
+        self.jog.alarm = ""
         try:
             if (kind or p.move) == "L":
                 self.jog.move_l(p.q, p.speed)

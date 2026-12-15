@@ -17,6 +17,10 @@ soarm101 serve --port /dev/ttyACM0 --calibration calibration.json   # real arm
 
 Press **/** in the UI for all shortcuts.
 
+No Python? Open `http://127.0.0.1:8000/?sim` (or any static copy of `soarm101/web/` with `?sim`) to run
+the robot logic entirely in the browser (`web/sim.js`, a JS port of the kinematics and jog controller).
+Use the Python server to drive the real arm.
+
 ## Control modes (the COORD key)
 
 | Mode  | Axes 1-5                       | Use it for |
