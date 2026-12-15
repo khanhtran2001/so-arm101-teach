@@ -5,3 +5,4 @@ programs/
 calibration.json
 build/
 dist/
+*.zip
